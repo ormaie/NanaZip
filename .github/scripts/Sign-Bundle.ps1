@@ -62,6 +62,7 @@ $archive = [IO.Compression.ZipFile]::OpenRead($bundles[0].FullName)
 try {
     $reader = [IO.StreamReader]::new($archive.GetEntry('AppxMetadata/AppxBundleManifest.xml').Open())
     try { $identity = ([xml]$reader.ReadToEnd()).Bundle.Identity } finally { $reader.Dispose() }
+    # Keep the original package family so existing installations can upgrade in place.
     if ($identity.Name -cne 'ormaie.NanaZipPreview' -or $identity.Publisher -cne 'CN=ormaie') {
         throw 'Unexpected package identity or publisher.'
     }
@@ -117,7 +118,7 @@ try {
     } finally { $archive.Dispose() }
     [IO.File]::WriteAllBytes($cer, $cert.RawData)
     @(
-        "### NanaZip Preview $($identity.Version)"
+        "### NanaZip $($identity.Version)"
         "Download **NanaZip-Signed**. For the first install, verify the certificate SHA-256 below."
         "Import NanaZip.cer into **Local Computer > Trusted People** and open NanaZip.msixbundle."
         ""

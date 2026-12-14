@@ -17,7 +17,9 @@
   <PropertyGroup>
     <NanaZipBuildNumberDate Condition="'$(NanaZipBuildNumberDate)' == ''">$([System.DateTime]::Today.ToString('yyyy-MM-dd'))</NanaZipBuildNumberDate>
     <NanaZipProjectCreationDate>2021-08-31</NanaZipProjectCreationDate>
-    <MileProjectVersion>$(NanaZipMajorVersion).$(NanaZipMinorVersion).$([System.DateTime]::Parse('$(NanaZipBuildNumberDate)').Subtract($([System.DateTime]::Parse('$(NanaZipProjectCreationDate)'))).TotalDays).0</MileProjectVersion>
+    <!-- Give same-day CI builds distinct versions for in-place MSIX upgrades. -->
+    <NanaZipBuildRevision Condition="'$(NanaZipBuildRevision)' == ''">0</NanaZipBuildRevision>
+    <MileProjectVersion>$(NanaZipMajorVersion).$(NanaZipMinorVersion).$([System.DateTime]::Parse('$(NanaZipBuildNumberDate)').Subtract($([System.DateTime]::Parse('$(NanaZipProjectCreationDate)'))).TotalDays).$(NanaZipBuildRevision)</MileProjectVersion>
     <MileProjectVersionTag Condition="'$(NanaZipBuildPreviewRelease)' == 'false'">, version $(NanaZipDisplayVersion)</MileProjectVersionTag>
     <MileProjectVersionTag Condition="'$(MileProjectVersionTag)' == ''">Preview, version $(NanaZipDisplayVersion)</MileProjectVersionTag>
   </PropertyGroup>

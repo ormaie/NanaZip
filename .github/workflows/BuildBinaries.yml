@@ -27,7 +27,21 @@ jobs:
       - name: Clear local NuGet cache (workaround for failed restores on windows-latest)
         run: dotnet nuget locals all --clear
       - name: Build
-        run: MSBuild -binaryLogger:Output\BuildAllTargets.binlog -m BuildAllTargets.proj
+        run: >-
+          MSBuild -binaryLogger:Output\BuildAllTargets.binlog -m
+          -p:NanaZipBuildPreviewRelease=false
+          -p:NanaZipBuildRevision=${{ github.run_number }}
+          BuildAllTargets.proj
+      - name: Check release branding
+        shell: pwsh
+        run: |
+          [xml]$manifest = Get-Content -Raw NanaZipPackage/Package.appxmanifest
+          if ($manifest.Package.Properties.DisplayName -cne 'NanaZip' -or
+              $manifest.SelectNodes('//*[@DisplayName="NanaZip Preview"]').Count -or
+              (Select-String -Quiet -SimpleMatch 'PreviewPackageAssets' NanaZipPackage/NanaZipPackage.wapproj) -or
+              (Select-String -Quiet -SimpleMatch 'NanaZip Preview' NanaZip.UI.Modern/NanaZip.ShellExtension.cpp)) {
+            throw 'The package still uses preview branding.'
+          }
       - name: Upload MSIX Bundle
         uses: actions/upload-artifact@v7.0.1
         with:

@@ -27,7 +27,7 @@
       FilePath="$(MSBuildThisFileDirectory)NanaZip.Project\NanaZip.Project.Version.props"
       BuildNumberDate="$(NanaZipBuildNumberDate)" />
     <PropertyGroup>
-      <MileProjectVersion>$(NanaZipMajorVersion).$(NanaZipMinorVersion).$([System.DateTime]::Parse('$(NanaZipBuildNumberDate)').Subtract($([System.DateTime]::Parse('$(NanaZipProjectCreationDate)'))).TotalDays).0</MileProjectVersion>
+      <MileProjectVersion>$(NanaZipMajorVersion).$(NanaZipMinorVersion).$([System.DateTime]::Parse('$(NanaZipBuildNumberDate)').Subtract($([System.DateTime]::Parse('$(NanaZipProjectCreationDate)'))).TotalDays).$(NanaZipBuildRevision)</MileProjectVersion>
     </PropertyGroup>
     <RefreshAppxManifestVersion
       FilePath="$(MSBuildThisFileDirectory)NanaZipPackage\Package.appxmanifest"
